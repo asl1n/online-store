@@ -30,13 +30,12 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftp
           port: 21
-          server-dir: /htdocs/ # must end with /  (use what your File Manager shows)
-          # Never touch these on the server (your live settings and uploaded images):
+          server-dir: /htdocs/
           exclude: |
             **/.git*
             **/.git*/**
             .github/**
-            config/**
+            **/config.local.php
             uploads/**
             README.md
             database/**
