@@ -135,6 +135,7 @@ function share_image(?string $own): ?array {
 /** $meta keys: image (upload path), type, canonical (path after BASE_URL), noindex, jsonld (array), og (extra [property => content] tags). */
 function site_header(string $title, string $active = '', string $desc = '', array $meta = []): void {
     $trk = tracking(); if ($trk['gtm'] || $trk['ga']) send_csp('tags');
+    if (docbot_enabled()) send_csp('docbot');   // lets the chatbot widget load (see site_footer)
     $gsc = setting('gsc_verification'); $bing = setting('bing_verification');
     $cats = fetch_all('SELECT c.name,c.slug,COUNT(p.id) AS cnt FROM categories c LEFT JOIN products p ON p.category_id=c.id AND p.is_active=1 WHERE c.is_active=1 GROUP BY c.id ORDER BY c.sort_order, c.name');
     $nav = ['home' => ['Home', '/index.php'], 'shop' => ['Shop', '/shop.php'], 'blog' => ['Blog', '/blogs.php'], 'contact' => ['Contact', '/contact.php']];
@@ -199,5 +200,6 @@ function site_footer(): void {
     <?php if (setting('email')): ?><li><?= ico('mail') ?><span><?= email_link(setting('email')) ?></span></li><?php endif; ?></ul></div><?php endif; ?>
 </div><div class="copy"><div class="wrap copyrow<?= $pby === '' ? ' solo' : '' ?>"><span><?= e($copy) ?></span>
   <?php if ($pby !== ''): ?><span class="powered">Powered by <?= $isurl($pbu) ? '<a href="' . e($pbu) . '" target="_blank" rel="noopener noreferrer">' . e($pby) . '</a>' : e($pby) ?></span><?php endif; ?></div></div></footer>
-<script src="<?= asset('/assets/site.js') ?>"></script></body></html>
+<?php if (docbot_enabled()): ?><script src="<?= e(DOCBOT_URL) ?>/widget.js" data-company="<?= e(DOCBOT_COMPANY) ?>" async></script>
+<?php endif; ?><script src="<?= asset('/assets/site.js') ?>"></script></body></html>
 <?php }
